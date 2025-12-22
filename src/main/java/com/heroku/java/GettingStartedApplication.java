@@ -10,7 +10,7 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.Random;  // ADD THIS IMPORT
+import java.util.Random;
 
 @SpringBootApplication
 @Controller
@@ -29,16 +29,16 @@ public class GettingStartedApplication {
 
     @GetMapping("/database")
     String database(Map<String, Object> model) {
+        System.out.println("Print statement inside the GettingStartedApplication.database() method. Erik Garringer");
+
         try (Connection connection = dataSource.getConnection()) {
             final var statement = connection.createStatement();
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS table_timestamp_and_random_string (tick timestamp, random_string varchar(50))");
             statement.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + getRandomString() + "')");
 
-            // FIX THIS LINE - change table name and add random_string column
             final var resultSet = statement.executeQuery("SELECT tick, random_string FROM table_timestamp_and_random_string");
             final var output = new ArrayList<>();
             while (resultSet.next()) {
-                // FIX THIS LINE - add random_string to output
                 output.add("Read from DB: " + resultSet.getTimestamp("tick") + " - " + resultSet.getString("random_string"));
             }
 
@@ -51,7 +51,6 @@ public class GettingStartedApplication {
         }
     }
 
-    // ADD THIS METHOD
     private String getRandomString() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         StringBuilder result = new StringBuilder();
